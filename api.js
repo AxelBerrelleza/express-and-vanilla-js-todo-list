@@ -20,6 +20,13 @@ app.post("/api/tasks", (req, res) => {
   res.status(201).json(nuevaTarea);
 });
 
+app.get("/api/tasks/:id", async (req, res) => {
+  const tarea = tareas.find((tarea) => tarea.id === parseInt(req.params.id));
+  if (!tarea)
+    return res.status(404).json({ error: "Tarea no encontrada" });
+  res.json(tarea);
+});
+
 app.listen(3000, () => {
   console.log("Server started on port 3000");
 });

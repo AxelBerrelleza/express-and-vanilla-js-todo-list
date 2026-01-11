@@ -7,6 +7,7 @@ const form = document.querySelector("#formulario-de-tarea");
 const inputTitulo = document.querySelector("#titulo-de-tarea");
 const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
 let tareas = [];
+const ELIMINAR_CLASS_NAME = 'eliminar-accion';
 
 const mostrarAviso = ({ contenido, esError = false } = avisoData) => {
   const avisoContenido = document.querySelector("#caja-de-aviso .aviso-contenido");
@@ -68,7 +69,7 @@ const agregarTareaAListaHtml = ({ id, titulo, descripcion, esCompletada } = tare
   contenedorDeAcciones.appendChild(btnEditar);
 
   const btnEliminar = document.createElement('button');
-  btnEliminar.classList.add('btn-icono')
+  btnEliminar.className = `btn-icono ${ELIMINAR_CLASS_NAME}`
   iconElement.className = 'fa-solid fa-trash';
   btnEliminar.appendChild(iconElement.cloneNode());
   contenedorDeAcciones.appendChild(btnEliminar);
@@ -116,18 +117,38 @@ form.addEventListener('submit', async (e) => {
   form.reset();
 });
 
-const esEventoCambiarCompletada = (event) => {
-  const accionsClassName = 'cambiar-completada-accion';
-  if (event.target.classList.contains(accionsClassName))
+const targetPerteneceABotonConClase = (target, accionsClassName) => {
+  if (target.classList.contains(accionsClassName))
     return true;
 
-  return event.target.tagName == 'svg' &&
-    event.target.parentNode.classList.contains(accionsClassName);
+  if (
+    target.tagName == 'svg' &&
+    target.parentNode.classList.contains(accionsClassName)
+  ) return true;
+
+  if (
+    target.tagName == 'path' &&
+    target.parentNode.parentNode.classList.contains(accionsClassName)
+  ) return true;
+
+  return false;
 }
+
+const eliminarTarea = async (tareaEl) => {
+  const idTarea = tareaEl.dataset.id;
+  const response = await fetch(URL_API_TAREAS + idTarea, {
+    method: 'DELETE'
+  });
+  if (!response.ok)
+    return;
+
+  tareaEl.remove();
+  mostrarAviso({ contenido: 'Tarea eliminada con éxito' });
+};
 
 listaTareasEl.addEventListener('click', async (event) => {
   console.log(event.target.tagName);
-  if (esEventoCambiarCompletada(event)) {
+  if (targetPerteneceABotonConClase(event.target, 'cambiar-completada-accion')) {
     const tareaEl = event.target.closest('li[data-id]');
     const idTarea = tareaEl.dataset.id;
     const esCompletada = tareaEl.classList.contains('completada');
@@ -147,7 +168,8 @@ listaTareasEl.addEventListener('click', async (event) => {
     btnCambiarCompletada.replaceChild(iconoEl, btnCambiarCompletada.firstChild);
 
     tareaEl.classList.toggle('completada');
-  }
+  } else if (targetPerteneceABotonConClase(event.target, ELIMINAR_CLASS_NAME))
+    eliminarTarea(event.target.closest('li[data-id]'));
 });
 
 cargarTareas();

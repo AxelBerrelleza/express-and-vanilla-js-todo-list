@@ -42,7 +42,43 @@ const cargarTareas = async () => {
   const tareas = await solicitudAjax(URL_API_TAREAS);
   if (!tareas)
     return;
-  console.log(tareas);
+
+  const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
+  tareas.forEach(tarea => {
+    const itemElement = document.createElement('li');
+    const iconElement = document.createElement('i');
+    if (tarea.esCompletada) {
+      itemElement.classList.add('completada');
+      iconElement.className = 'fa-solid fa-square-check';
+    } else {
+      iconElement.className = 'fa-regular fa-square';
+    }
+    const btnEsCompletada = document.createElement('button');
+    btnEsCompletada.classList.add('btn-icono')
+    btnEsCompletada.appendChild(iconElement.cloneNode());
+    itemElement.appendChild(btnEsCompletada);
+
+    const spanConTexto = document.createElement('span');
+    spanConTexto.textContent = tarea.titulo;
+    itemElement.appendChild(spanConTexto);
+
+    const contenedorDeAcciones = document.createElement('div');
+    const btnEditar = document.createElement('button');
+    btnEditar.classList.add('btn-icono')
+    iconElement.className = 'fa-solid fa-pen-to-square';
+    btnEditar.appendChild(iconElement.cloneNode());
+    contenedorDeAcciones.appendChild(btnEditar);
+
+    const btnEliminar = document.createElement('button');
+    btnEliminar.classList.add('btn-icono')
+    iconElement.className = 'fa-solid fa-trash';
+    btnEliminar.appendChild(iconElement.cloneNode());
+    contenedorDeAcciones.appendChild(btnEliminar);
+
+    itemElement.appendChild(contenedorDeAcciones);
+
+    listaTareasEl.appendChild(itemElement);
+  });
 }
 
 btnAgregar.addEventListener('click', () => {

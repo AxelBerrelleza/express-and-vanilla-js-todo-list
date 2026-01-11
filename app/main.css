@@ -64,6 +64,10 @@ section ul.lista-de-tareas li {
   width: 60vw;
 }
 
+.lista-de-tareas li.completada {
+  text-decoration: line-through;
+}
+
 #modal {
   border: none;
   border-radius: 8px;

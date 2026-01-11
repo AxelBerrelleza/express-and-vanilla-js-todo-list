@@ -1,6 +1,7 @@
 import express from "express";
 
 const app = express();
+app.use(express.static("app"));
 
 app.get("/api/", (req, res) => {
   res.send({ message: "Hello World!" });

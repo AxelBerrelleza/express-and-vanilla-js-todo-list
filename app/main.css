@@ -27,6 +27,18 @@ section ul.lista-de-tareas li {
   right: 3em;
 }
 
+.btn {
+  padding: 14px 8px;
+  font-weight: bolder;
+  border: 0.5px solid;
+  border-radius: 4px;
+}
+
+.btn.primary {
+  background-color: #9bbbee;
+  border: 0.5px solid darkblue;
+}
+
 .lista-de-tareas {
   list-style: none;
   padding: 0;

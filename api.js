@@ -27,6 +27,26 @@ app.get("/api/tasks/:id", async (req, res) => {
   res.json(tarea);
 });
 
+app.put("/api/tasks/:id", async (req, res) => {
+  if (req.body === undefined)
+    return res.status(400).json({ error: "Los datos enviados son incorrectos" });
+  const indiceDeTarea = tareas.findIndex(
+    (tarea) => tarea.id === parseInt(req.params.id)
+  );
+  if (indiceDeTarea === -1)
+    return res.status(404).json({ error: "Tarea no encontrada" });
+
+  const tareaActual = tareas[indiceDeTarea];
+  const tareaActualizada = {
+    ...tareas[indiceDeTarea],
+    titulo: req.body.titulo || tareaActual.titulo,
+    descripcion: req.body.descripcion || tareaActual.descripcion,
+    esCompletada: req.body.esCompletada !== undefined ? req.body.esCompletada : tareaActual.esCompletada,
+  };
+  tareas[indiceDeTarea] = tareaActualizada;
+  res.json(tareaActualizada);
+});
+
 app.listen(3000, () => {
   console.log("Server started on port 3000");
 });

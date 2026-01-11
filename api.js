@@ -5,6 +5,7 @@ app.use(express.static("app"));
 app.use(express.json());
 
 const tareas = [];
+let contadorParaId = 1;
 
 app.get("/api/tasks", (req, res) => {
   res.send(tareas);
@@ -15,7 +16,7 @@ app.post("/api/tasks", (req, res) => {
   if (!nuevaTarea.titulo || !nuevaTarea.descripcion || nuevaTarea.esCompletada === undefined)
     return res.status(400).json({ error: "Los datos enviados son incorrectos" });
 
-  nuevaTarea.id = tareas.length + 1;
+  nuevaTarea.id = contadorParaId++;
   tareas.push(nuevaTarea);
   res.status(201).json(nuevaTarea);
 });

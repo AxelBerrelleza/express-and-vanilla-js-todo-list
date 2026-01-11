@@ -40,9 +40,10 @@ const solicitudAjax = async (url, options = {}) => {
   return data;
 }
 
-const agregarTareaAListaHtml = ({ titulo, descripcion, esCompletada } = tarea) => {
-  tareas.push({ titulo, descripcion, esCompletada });
+const agregarTareaAListaHtml = ({ id, titulo, descripcion, esCompletada } = tarea) => {
+  tareas.push({ id, titulo, descripcion, esCompletada });
   const itemElement = document.createElement('li');
+  itemElement.dataset.id = id;
   const iconElement = document.createElement('i');
   if (esCompletada) {
     itemElement.classList.add('completada');
@@ -51,7 +52,7 @@ const agregarTareaAListaHtml = ({ titulo, descripcion, esCompletada } = tarea) =
     iconElement.className = 'fa-regular fa-square';
   }
   const btnEsCompletada = document.createElement('button');
-  btnEsCompletada.classList.add('btn-icono')
+  btnEsCompletada.className = 'btn-icono cambiar-completada-accion';
   btnEsCompletada.appendChild(iconElement.cloneNode());
   itemElement.appendChild(btnEsCompletada);
 
@@ -113,6 +114,40 @@ form.addEventListener('submit', async (e) => {
   modal.close();
   btnAgregar.focus();
   form.reset();
+});
+
+const esEventoCambiarCompletada = (event) => {
+  const accionsClassName = 'cambiar-completada-accion';
+  if (event.target.classList.contains(accionsClassName))
+    return true;
+
+  return event.target.tagName == 'svg' &&
+    event.target.parentNode.classList.contains(accionsClassName);
+}
+
+listaTareasEl.addEventListener('click', async (event) => {
+  console.log(event.target.tagName);
+  if (esEventoCambiarCompletada(event)) {
+    const tareaEl = event.target.closest('li[data-id]');
+    const idTarea = tareaEl.dataset.id;
+    const esCompletada = tareaEl.classList.contains('completada');
+    const responseData = await solicitudAjax(URL_API_TAREAS + idTarea, {
+      method: 'PUT',
+      body: {
+        esCompletada: !esCompletada
+      }
+    });
+    if (responseData.error)
+      return;
+
+    const iconoEl = document.createElement('i');
+    iconoEl.className =
+      esCompletada ? 'fa-regular fa-square' : 'fa-solid fa-square-check';
+    const btnCambiarCompletada = tareaEl.querySelector(".cambiar-completada-accion");
+    btnCambiarCompletada.replaceChild(iconoEl, btnCambiarCompletada.firstChild);
+
+    tareaEl.classList.toggle('completada');
+  }
 });
 
 cargarTareas();

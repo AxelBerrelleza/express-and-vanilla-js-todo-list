@@ -97,6 +97,9 @@ btnAgregar.addEventListener('click', () => {
   form.dataset.estado = 'creando';
 });
 btnCerrar.addEventListener('click', () => modal.close());
+modal.addEventListener('close', () => {
+  form.reset();
+});
 
 const crearTarea = async (formData) => {
   const data = await solicitudAjax(URL_API_TAREAS, {
@@ -143,7 +146,6 @@ form.addEventListener('submit', async (e) => {
 
   modal.close();
   btnAgregar.focus();
-  form.reset();
 });
 
 const targetPerteneceABotonConClase = (target, accionsClassName) => {

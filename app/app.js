@@ -5,6 +5,8 @@ const btnAgregar = document.querySelector("#agregar-tarea");
 const btnCerrar = document.querySelector("#cerrar-modal");
 const form = document.querySelector("#formulario-de-tarea");
 const inputTitulo = document.querySelector("#titulo-de-tarea");
+const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
+let tareas = [];
 
 const mostrarAviso = ({ contenido, esError = false } = avisoData) => {
   const avisoContenido = document.querySelector("#caja-de-aviso .aviso-contenido");
@@ -38,46 +40,50 @@ const solicitudAjax = async (url, options = {}) => {
   return data;
 }
 
+const agregarTareaAListaHtml = ({ titulo, descripcion, esCompletada } = tarea) => {
+  tareas.push({ titulo, descripcion, esCompletada });
+  const itemElement = document.createElement('li');
+  const iconElement = document.createElement('i');
+  if (esCompletada) {
+    itemElement.classList.add('completada');
+    iconElement.className = 'fa-solid fa-square-check';
+  } else {
+    iconElement.className = 'fa-regular fa-square';
+  }
+  const btnEsCompletada = document.createElement('button');
+  btnEsCompletada.classList.add('btn-icono')
+  btnEsCompletada.appendChild(iconElement.cloneNode());
+  itemElement.appendChild(btnEsCompletada);
+
+  const spanConTexto = document.createElement('span');
+  spanConTexto.textContent = titulo;
+  itemElement.appendChild(spanConTexto);
+
+  const contenedorDeAcciones = document.createElement('div');
+  const btnEditar = document.createElement('button');
+  btnEditar.classList.add('btn-icono')
+  iconElement.className = 'fa-solid fa-pen-to-square';
+  btnEditar.appendChild(iconElement.cloneNode());
+  contenedorDeAcciones.appendChild(btnEditar);
+
+  const btnEliminar = document.createElement('button');
+  btnEliminar.classList.add('btn-icono')
+  iconElement.className = 'fa-solid fa-trash';
+  btnEliminar.appendChild(iconElement.cloneNode());
+  contenedorDeAcciones.appendChild(btnEliminar);
+
+  itemElement.appendChild(contenedorDeAcciones);
+
+  listaTareasEl.appendChild(itemElement);
+}
+
 const cargarTareas = async () => {
-  const tareas = await solicitudAjax(URL_API_TAREAS);
-  if (!tareas)
+  const tareasDeRequest = await solicitudAjax(URL_API_TAREAS);
+  if (!tareasDeRequest)
     return;
 
-  const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
-  tareas.forEach(tarea => {
-    const itemElement = document.createElement('li');
-    const iconElement = document.createElement('i');
-    if (tarea.esCompletada) {
-      itemElement.classList.add('completada');
-      iconElement.className = 'fa-solid fa-square-check';
-    } else {
-      iconElement.className = 'fa-regular fa-square';
-    }
-    const btnEsCompletada = document.createElement('button');
-    btnEsCompletada.classList.add('btn-icono')
-    btnEsCompletada.appendChild(iconElement.cloneNode());
-    itemElement.appendChild(btnEsCompletada);
-
-    const spanConTexto = document.createElement('span');
-    spanConTexto.textContent = tarea.titulo;
-    itemElement.appendChild(spanConTexto);
-
-    const contenedorDeAcciones = document.createElement('div');
-    const btnEditar = document.createElement('button');
-    btnEditar.classList.add('btn-icono')
-    iconElement.className = 'fa-solid fa-pen-to-square';
-    btnEditar.appendChild(iconElement.cloneNode());
-    contenedorDeAcciones.appendChild(btnEditar);
-
-    const btnEliminar = document.createElement('button');
-    btnEliminar.classList.add('btn-icono')
-    iconElement.className = 'fa-solid fa-trash';
-    btnEliminar.appendChild(iconElement.cloneNode());
-    contenedorDeAcciones.appendChild(btnEliminar);
-
-    itemElement.appendChild(contenedorDeAcciones);
-
-    listaTareasEl.appendChild(itemElement);
+  tareasDeRequest.forEach(tarea => {
+    agregarTareaAListaHtml(tarea);
   });
 }
 
@@ -103,9 +109,11 @@ form.addEventListener('submit', async (e) => {
     return;
 
   mostrarAviso({ contenido: 'Tarea agregada con éxito' });
+  agregarTareaAListaHtml(data);
   modal.close();
   btnAgregar.focus();
   form.reset();
 });
 
+cargarTareas();
 btnAgregar.focus();

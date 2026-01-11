@@ -6,7 +6,7 @@ const btnCerrar = document.querySelector("#cerrar-modal");
 const form = document.querySelector("#formulario-de-tarea");
 const inputTitulo = document.querySelector("#titulo-de-tarea");
 
-const mostrarAviso = ({ contenido, esError } = avisoData) => {
+const mostrarAviso = ({ contenido, esError = false } = avisoData) => {
   const avisoContenido = document.querySelector("#caja-de-aviso .aviso-contenido");
   avisoContenido.textContent = contenido;
   const cajaAviso = document.querySelector("#caja-de-aviso");
@@ -41,8 +41,15 @@ form.addEventListener('submit', async (e) => {
       esCompletada: false
     })
   });
-  console.log(await response.json());
+  const data = await response.json();
+  console.log(data);
+  if (!response.ok)
+    mostrarAviso({ contenido: data.error, esError: true });
 
+  mostrarAviso({ contenido: 'Tarea agregada con éxito' });
+  modal.close();
+  btnAgregar.focus();
+  form.reset();
 });
 
 btnAgregar.focus();

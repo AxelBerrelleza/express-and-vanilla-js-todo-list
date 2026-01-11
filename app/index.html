@@ -5,11 +5,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TODO List</title>
+  <link rel="stylesheet" href="/main.css">
 </head>
 
 <body>
-  <h1>Este sera el fronted</h1>
-  <button>Click me</button>
+  <main>
+    <h1>TODO List</h1>
+
+    <section id="tareas">
+      <ul class="lista-de-tareas">
+        <li>
+          <input type="checkbox">
+          <span>Tarea Pendiente</span>
+          <div>
+          </div>
+        </li>
+        <li>
+          <input type="checkbox" checked>
+          <span>Tarea Completada</span>
+          <div>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <button id="agregar-tarea">
+    Agregar Tarea
+  </button>
 
   <script src="/app.js" defer></script>
 </body>

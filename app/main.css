@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+  font-family: Helvetica;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#agregar-tarea {
+  position: absolute;
+  bottom: 3em;
+  right: 3em;
+}
+
+.lista-de-tareas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 60vw;
+}
+
+@media (max-width: 768px) {
+  .lista-de-tareas {
+    width: 85%;
+  }
+}

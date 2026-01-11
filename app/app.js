@@ -9,6 +9,7 @@ const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
 let tareas = [];
 const CAMBIAR_TAREA_CLASS_NAME = 'cambiar-completada-accion';
 const ELIMINAR_CLASS_NAME = 'eliminar-accion';
+const EDITAR_CLASS_NAME = 'editar-accion';
 
 const mostrarAviso = ({ contenido, esError = false } = avisoData) => {
   const avisoContenido = document.querySelector("#caja-de-aviso .aviso-contenido");
@@ -64,7 +65,7 @@ const agregarTareaAListaHtml = ({ id, titulo, descripcion, esCompletada } = tare
 
   const contenedorDeAcciones = document.createElement('div');
   const btnEditar = document.createElement('button');
-  btnEditar.classList.add('btn-icono')
+  btnEditar.className = `btn-icono ${EDITAR_CLASS_NAME}`;
   iconElement.className = 'fa-solid fa-pen-to-square';
   btnEditar.appendChild(iconElement.cloneNode());
   contenedorDeAcciones.appendChild(btnEditar);
@@ -93,12 +94,11 @@ const cargarTareas = async () => {
 btnAgregar.addEventListener('click', () => {
   modal.showModal();
   inputTitulo.focus();
+  form.dataset.estado = 'creando';
 });
 btnCerrar.addEventListener('click', () => modal.close());
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const formData = new FormData(form);
-  // console.log(Object.fromEntries(formData.entries()));
+
+const crearTarea = async (formData) => {
   const data = await solicitudAjax(URL_API_TAREAS, {
     method: 'POST',
     body: {
@@ -113,6 +113,34 @@ form.addEventListener('submit', async (e) => {
 
   mostrarAviso({ contenido: 'Tarea agregada con éxito' });
   agregarTareaAListaHtml(data);
+}
+
+const editarTarea = async (formData) => {
+  const idTarea = form.dataset.id;
+  const data = await solicitudAjax(URL_API_TAREAS + idTarea, {
+    method: 'PUT',
+    body: {
+      titulo: formData.get('titulo-de-tarea'),
+      descripcion: formData.get('descripcion-de-tarea'),
+    }
+  });
+  if (data.error)
+    return;
+
+  const tareaEl = listaTareasEl.querySelector(`li[data-id="${idTarea}"]`);
+  tareaEl.querySelector('span').textContent = data.titulo;
+  mostrarAviso({ contenido: 'Tarea editada con éxito' });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+  // console.log(Object.fromEntries(formData.entries()));
+  if (form.dataset.estado === 'creando')
+    crearTarea(formData);
+  else if (form.dataset.estado === 'editando')
+    editarTarea(formData);
+
   modal.close();
   btnAgregar.focus();
   form.reset();
@@ -174,6 +202,21 @@ listaTareasEl.addEventListener('click', async (event) => {
     cambiarEstadoATarea(event.target.closest('li[data-id]'));
   else if (targetPerteneceABotonConClase(event.target, ELIMINAR_CLASS_NAME))
     eliminarTarea(event.target.closest('li[data-id]'));
+  else if (targetPerteneceABotonConClase(event.target, EDITAR_CLASS_NAME)) {
+    const idTarea = event.target.closest('li[data-id]').dataset.id;
+    const tarea = await solicitudAjax(URL_API_TAREAS + idTarea);
+    if (tarea.error)
+      return;
+
+    form.dataset.estado = 'editando';
+    form.dataset.id = idTarea;
+    const inputTitulo = document.querySelector('#titulo-de-tarea');
+    const inputDescripcion = document.querySelector('#descripcion-de-tarea');
+    inputTitulo.value = tarea.titulo;
+    inputDescripcion.value = tarea.descripcion;
+    modal.showModal();
+    inputTitulo.focus();
+  }
 });
 
 cargarTareas();

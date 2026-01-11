@@ -11,9 +11,13 @@ app.get("/api/tasks", (req, res) => {
 });
 
 app.post("/api/tasks", (req, res) => {
-  const tarea = req.body;
-  tareas.push(tarea);
-  res.send(tareas);
+  const nuevaTarea = req.body;
+  if (!nuevaTarea.titulo || !nuevaTarea.descripcion || nuevaTarea.esCompletada === undefined)
+    return res.status(400).json({ error: "Los datos enviados son incorrectos" });
+
+  nuevaTarea.id = tareas.length + 1;
+  tareas.push(nuevaTarea);
+  res.status(201).json(nuevaTarea);
 });
 
 app.listen(3000, () => {

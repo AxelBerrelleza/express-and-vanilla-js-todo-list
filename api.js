@@ -1,10 +1,19 @@
-import express from "express";
+import express, { application } from "express";
 
 const app = express();
 app.use(express.static("app"));
+app.use(express.json());
 
-app.get("/api/", (req, res) => {
-  res.send({ message: "Hello World!" });
+const tareas = [];
+
+app.get("/api/tasks", (req, res) => {
+  res.send(tareas);
+});
+
+app.post("/api/tasks", (req, res) => {
+  const tarea = req.body;
+  tareas.push(tarea);
+  res.send(tareas);
 });
 
 app.listen(3000, () => {

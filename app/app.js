@@ -7,6 +7,7 @@ const form = document.querySelector("#formulario-de-tarea");
 const inputTitulo = document.querySelector("#titulo-de-tarea");
 const listaTareasEl = document.querySelector("#tareas .lista-de-tareas");
 let tareas = [];
+const CAMBIAR_TAREA_CLASS_NAME = 'cambiar-completada-accion';
 const ELIMINAR_CLASS_NAME = 'eliminar-accion';
 
 const mostrarAviso = ({ contenido, esError = false } = avisoData) => {
@@ -53,7 +54,7 @@ const agregarTareaAListaHtml = ({ id, titulo, descripcion, esCompletada } = tare
     iconElement.className = 'fa-regular fa-square';
   }
   const btnEsCompletada = document.createElement('button');
-  btnEsCompletada.className = 'btn-icono cambiar-completada-accion';
+  btnEsCompletada.className = `btn-icono ${CAMBIAR_TAREA_CLASS_NAME}`;
   btnEsCompletada.appendChild(iconElement.cloneNode());
   itemElement.appendChild(btnEsCompletada);
 
@@ -134,6 +135,27 @@ const targetPerteneceABotonConClase = (target, accionsClassName) => {
   return false;
 }
 
+const cambiarEstadoATarea = async (tareaEl) => {
+  const idTarea = tareaEl.dataset.id;
+  const esCompletada = tareaEl.classList.contains('completada');
+  const responseData = await solicitudAjax(URL_API_TAREAS + idTarea, {
+    method: 'PUT',
+    body: {
+      esCompletada: !esCompletada
+    }
+  });
+  if (responseData.error)
+    return;
+
+  const iconoEl = document.createElement('i');
+  iconoEl.className =
+    esCompletada ? 'fa-regular fa-square' : 'fa-solid fa-square-check';
+  const btnCambiarCompletada = tareaEl.querySelector(`.${CAMBIAR_TAREA_CLASS_NAME}`);
+  btnCambiarCompletada.replaceChild(iconoEl, btnCambiarCompletada.firstChild);
+
+  tareaEl.classList.toggle('completada');
+}
+
 const eliminarTarea = async (tareaEl) => {
   const idTarea = tareaEl.dataset.id;
   const response = await fetch(URL_API_TAREAS + idTarea, {
@@ -148,27 +170,9 @@ const eliminarTarea = async (tareaEl) => {
 
 listaTareasEl.addEventListener('click', async (event) => {
   console.log(event.target.tagName);
-  if (targetPerteneceABotonConClase(event.target, 'cambiar-completada-accion')) {
-    const tareaEl = event.target.closest('li[data-id]');
-    const idTarea = tareaEl.dataset.id;
-    const esCompletada = tareaEl.classList.contains('completada');
-    const responseData = await solicitudAjax(URL_API_TAREAS + idTarea, {
-      method: 'PUT',
-      body: {
-        esCompletada: !esCompletada
-      }
-    });
-    if (responseData.error)
-      return;
-
-    const iconoEl = document.createElement('i');
-    iconoEl.className =
-      esCompletada ? 'fa-regular fa-square' : 'fa-solid fa-square-check';
-    const btnCambiarCompletada = tareaEl.querySelector(".cambiar-completada-accion");
-    btnCambiarCompletada.replaceChild(iconoEl, btnCambiarCompletada.firstChild);
-
-    tareaEl.classList.toggle('completada');
-  } else if (targetPerteneceABotonConClase(event.target, ELIMINAR_CLASS_NAME))
+  if (targetPerteneceABotonConClase(event.target, CAMBIAR_TAREA_CLASS_NAME))
+    cambiarEstadoATarea(event.target.closest('li[data-id]'));
+  else if (targetPerteneceABotonConClase(event.target, ELIMINAR_CLASS_NAME))
     eliminarTarea(event.target.closest('li[data-id]'));
 });
 

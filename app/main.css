@@ -39,6 +39,14 @@ section ul.lista-de-tareas li {
   border: 0.5px solid darkblue;
 }
 
+.btn-icono {
+  background-color: transparent;
+  padding: 4px 4px;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
 .lista-de-tareas {
   list-style: none;
   padding: 0;
@@ -50,4 +58,40 @@ section ul.lista-de-tareas li {
   .lista-de-tareas {
     width: 85%;
   }
+}
+
+#modal {
+  border: none;
+  border-radius: 8px;
+  min-width: 25vw;
+  font-size: 20px;
+}
+
+#modal h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+#cerrar-modal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin-top: 8px;
+  margin-right: 8px;
+  padding: 6px;
+  background-color: #f24242;
+  color: floralwhite;
+  font-size: 24px;
+  border-radius: 8px;
+}
+
+#modal form div {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+#modal form input {
+  font-size: 24px;
+  padding: 4px;
 }

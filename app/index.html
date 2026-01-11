@@ -37,6 +37,26 @@
     </section>
   </main>
 
+  <dialog id="modal">
+    <header>
+      <h2>Nueva Tarea</h2>
+      <button id="cerrar-modal"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <form id="formulario-de-tarea">
+      <div>
+        <label for="titulo-de-tarea">Titulo</label>
+        <input id="titulo-de-tarea" type="text" required>
+      </div>
+      <div>
+        <label for="descripcion-de-tarea">Descripción</label>
+        <input id="descripcion-de-tarea" type="text" required>
+      </div>
+      <div>
+        <button type="submit" class="btn">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <button id="agregar-tarea" class="btn primary">
     <i class="fa-solid fa-plus"></i>
     Agregar Tarea

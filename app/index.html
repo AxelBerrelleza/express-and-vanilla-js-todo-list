@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TODO List</title>
   <link rel="stylesheet" href="/main.css">
+  <script src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/js/all.min.js"></script>
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/fontawesome.min.css">
 </head>
 
 <body>
@@ -15,15 +18,19 @@
     <section id="tareas">
       <ul class="lista-de-tareas">
         <li>
-          <input type="checkbox">
+          <button class="btn-icono"><i class="fa-regular fa-square"></i></button>
           <span>Tarea Pendiente</span>
           <div>
+            <button class="editar-tarea btn-icono"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button class="eliminar-tarea btn-icono"><i class="fa-solid fa-trash"></i></button>
           </div>
         </li>
         <li>
-          <input type="checkbox" checked>
+          <button class="btn-icono"><i class="fa-solid fa-square-check"></i></button>
           <span>Tarea Completada</span>
           <div>
+            <button class="editar-tarea btn-icono"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button class="eliminar-tarea btn-icono"><i class="fa-solid fa-trash"></i></button>
           </div>
         </li>
       </ul>
@@ -31,6 +38,7 @@
   </main>
 
   <button id="agregar-tarea">
+    <i class="fa-solid fa-plus"></i>
     Agregar Tarea
   </button>
 

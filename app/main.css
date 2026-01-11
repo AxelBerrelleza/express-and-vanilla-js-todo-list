@@ -10,6 +10,17 @@ main {
   min-height: 100vh;
 }
 
+main section {
+  min-width: 100%;
+  justify-items: center;
+}
+
+section ul.lista-de-tareas li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+}
+
 #agregar-tarea {
   position: absolute;
   bottom: 3em;

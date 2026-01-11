@@ -47,6 +47,17 @@ app.put("/api/tasks/:id", async (req, res) => {
   res.json(tareaActualizada);
 });
 
+app.delete("/api/tasks/:id", async (req, res) => {
+  const IndiceDeTarea = tareas.findIndex(
+    (tarea) => tarea.id === parseInt(req.params.id)
+  );
+  if (IndiceDeTarea === -1)
+    return res.status(404).json({ error: "Tarea no encontrada" });
+
+  tareas.splice(IndiceDeTarea, 1);
+  res.sendStatus(204);
+});
+
 app.listen(3000, () => {
   console.log("Server started on port 3000");
 });

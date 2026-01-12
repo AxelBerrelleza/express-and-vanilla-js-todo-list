@@ -92,6 +92,8 @@ const cargarTareas = async () => {
 }
 
 btnAgregar.addEventListener('click', () => {
+  document.querySelector('#encabezado-modal').textContent =
+    "Nueva tarea";
   modal.showModal();
   inputTitulo.focus();
   form.dataset.estado = 'creando';
@@ -196,6 +198,7 @@ const eliminarTarea = async (tareaEl) => {
 
   tareaEl.remove();
   mostrarAviso({ contenido: 'Tarea eliminada con éxito' });
+  btnAgregar.focus()
 };
 
 listaTareasEl.addEventListener('click', async (event) => {
@@ -210,6 +213,8 @@ listaTareasEl.addEventListener('click', async (event) => {
     if (tarea.error)
       return;
 
+    document.querySelector('#encabezado-modal').textContent =
+      `Editar tarea: ${idTarea}`;
     form.dataset.estado = 'editando';
     form.dataset.id = idTarea;
     const inputTitulo = document.querySelector('#titulo-de-tarea');
